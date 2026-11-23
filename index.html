@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT Online — Siswa, Proktor & Admin AI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Javanese&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans Javanese', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .arabic {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      direction: rtl;
+      text-align: right;
+    }
+    .javanese {
+      font-family: 'Noto Sans Javanese', sans-serif;
+      font-size: 1.15rem;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    header h1 {
+      font-size: 1.1rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .role-tabs button {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .role-tabs button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container {
+      max-width: 1020px;
+      margin: 20px auto;
+      padding: 0 16px 60px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .conn-bar {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .conn-bar input {
+      flex: 1;
+      min-width: 240px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-suspended { background: #fef3c7; color: #92400e; }
+    .badge-stopped { background: #fee2e2; color: #991b1b; }
+    .badge-submitted { background: #e0e7ff; color: #3730a3; }
+    .hidden { display: none !important; }
+    .question-box {
+      border-left: 4px solid var(--primary);
+      padding-left: 14px;
+      margin-bottom: 18px;
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .option-item:hover { background: #f8fafc; }
+    .option-item input { width: auto; margin-top: 3px; }
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+    }
+    th { background: #f8fafc; font-weight: 700; }
+    .overlay-lock {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .overlay-lock h2 { color: #f87171; font-size: 1.6rem; margin-bottom: 8px; }
+    .status-pill {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 CBT ONLINE <span style="font-size:0.75rem;font-weight:400;color:#94a3b8;">GitHub Pages + Google Apps Script</span></h1>
+  <div class="role-tabs">
+    <button type="button" id="tab-student" class="active" onclick="switchRole('student')">🧑‍🎓 Mode Siswa</button>
+    <button type="button" id="tab-proctor" onclick="switchRole('proctor')">🛡️ Panel Proktor</button>
+    <button type="button" id="tab-admin" onclick="switchRole('admin')">⚙️ Admin & AI Soal</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- KONEKSI GOOGLE APPS SCRIPT -->
+  <div class="card conn-bar">
+    <div style="flex:1;min-width:260px;">
+      <label for="gasUrlInput" style="margin-bottom:3px;">🔗 URL Web App Google Apps Script (Backend Database)</label>
+      <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end;">
+      <button type="button" class="btn btn-primary" onclick="saveGasUrl()">Simpan URL</button>
+      <span id="connStatus" class="status-pill">Belum terhubung</span>
+    </div>
+  </div>
+
+  <!-- ==================== 1. MODE SISWA ==================== -->
+  <section id="view-student">
+    <div id="student-login-card" class="card">
+      <h2 style="margin-top:0;">Masuk Ruang Ujian</h2>
+      <p style="color:var(--muted);font-size:0.9rem;">Sistem dilengkapi pengawas otomatis: perpindahan tab/aplikasi akan membunyikan alarm, mengunci layar ujian, dan melapor langsung ke Proktor.</p>
+      <div class="grid-3">
+        <div>
+          <label>NIS / ID Peserta</label>
+          <input type="text" id="stuId" placeholder="Contoh: 2026001" />
+        </div>
+        <div>
+          <label>Nama Lengkap</label>
+          <input type="text" id="stuName" placeholder="Nama lengkap siswa" />
+        </div>
+        <div>
+          <label>Kelas</label>
+          <input type="text" id="stuClass" placeholder="Contoh: IX-A" />
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="startExam()">🚀 Mulai Ujian Sekarang</button>
+        <button type="button" class="btn btn-outline" onclick="loadDemoMode()">🧪 Coba Mode Demo Lokal (Tanpa Server)</button>
+      </div>
+    </div>
+
+    <div id="student-exam-card" class="card hidden">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
+        <div>
+          <h3 id="examTitleDisplay" style="margin:0;">Ujian CBT Online</h3>
+          <small id="studentInfoDisplay" style="color:var(--muted);"></small>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <span id="syncIndicator" class="badge badge-active">⚡ Tersinkron</span>
+          <div style="background:#0f172a;color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;" id="timerDisplay">60:00</div>
+        </div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
+        <button type="button" class="btn btn-outline btn-sm" onclick="triggerViolation('Simulasi pindah tab / aplikasi lain')">🔔 Simulasi Alarm Anti-Curang</button>
+        <button type="button" class="btn btn-success" onclick="submitExam()">✅ Selesaikan & Kumpulkan Ujian</button>
+      </div>
+    </div>
+
+    <div id="student-result-card" class="card hidden">
+      <h2 style="margin-top:0;">🏆 Hasil Penilaian Otomatis</h2>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:16px;margin-bottom:16px;">
+        <div style="font-size:0.9rem;color:#1e40af;">Skor Akhir Anda</div>
+        <div id="finalScoreDisplay" style="font-size:2rem;font-weight:800;color:#1d4ed8;">0 / 0</div>
+      </div>
+      <div id="resultDetailsContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. PANEL PROKTOR ==================== -->
+  <section id="view-proctor" class="hidden">
+    <div id="proctor-login-card" class="card">
+      <h2 style="margin-top:0;">🛡️ Login Proktor / Pengawas</h2>
+      <div class="grid-2">
+        <div>
+          <label>PIN Proktor (dari Sheet Config)</label>
+          <input type="password" id="proctorPinInput" placeholder="Masukkan PIN Proktor" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="loginProctor()">Buka Dashboard Proktor</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="proctor-dashboard" class="hidden">
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h3 style="margin:0;">Kendali Sesi Ujian Realtime</h3>
+          <small style="color:var(--muted);">Auto-refresh setiap 5 detik dari Google Sheets</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-warning" onclick="proctorGlobalControl('GLOBAL_SUSPEND')">⏸️ Suspend Semua Ujian</button>
+          <button type="button" class="btn btn-success" onclick="proctorGlobalControl('GLOBAL_ACTIVE')">▶️ Aktifkan Semua Ujian</button>
+          <button type="button" class="btn btn-outline" onclick="pollProctorData()">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🔔 Notifikasi Pelanggaran Terbaru</h3>
+        <div id="violationsList" style="max-height:200px;overflow-y:auto;">
+          <p style="color:var(--muted);">Belum ada laporan pelanggaran.</p>
+        </div>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <h3 style="margin-top:0;">👥 Monitoring Peserta Ujian</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Status</th>
+              <th>Pelanggaran</th>
+              <th>Nilai</th>
+              <th>Aksi Proktor</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ADMIN & GENERATOR SOAL AI ==================== -->
+  <section id="view-admin" class="hidden">
+    <div id="admin-login-card" class="card">
+      <h2 style="margin-top:0;">⚙️ Login Admin Bank Soal</h2>
+      <div class="grid-2">
+        <div>
+          <label>PIN Admin (dari Sheet Config)</label>
+          <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="loginAdmin()">Masuk Panel Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-dashboard" class="hidden">
+      <div class="card" style="border-top:4px solid #7c3aed;">
+        <h3 style="margin-top:0;">✨ Generator Soal AI (Gemini via Google Apps Script)</h3>
+        <p style="font-size:0.85rem;color:var(--muted);">API Key Gemini disimpan aman di Google Sheets / Script Properties, tidak terekspos di browser siswa.</p>
+        <div class="grid-3">
+          <div>
+            <label>Topik / Materi Pelajaran</label>
+            <input type="text" id="aiTopic" placeholder="Contoh: Hukum Newton / Tajwid / Aksara Jawa" />
+          </div>
+          <div>
+            <label>Jenis Soal</label>
+            <select id="aiType">
+              <option value="mc">1. Pilihan Ganda</option>
+              <option value="complex">2. Pilihan Ganda Kompleks</option>
+              <option value="match">3. Menjodohkan</option>
+              <option value="tf">4. Benar atau Salah</option>
+              <option value="essay">5. Esai</option>
+            </select>
+          </div>
+          <div>
+            <label>Jumlah & Bahasa</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" id="aiCount" value="3" min="1" max="10" style="width:70px;" />
+              <select id="aiLang">
+                <option value="Indonesia">Indonesia</option>
+                <option value="Arab">Bahasa Arab</option>
+                <option value="Jawa">Bahasa / Aksara Jawa</option>
+                <option value="Indonesia dengan rumus matematika LaTeX">Matematika (LaTeX)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-primary" style="background:#7c3aed;" onclick="generateQuestionsAI()">🪄 Buat Soal Otomatis dengan AI</button>
+        </div>
+        <div id="aiPreviewArea" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">📝 Tambah Soal Manual (5 Jenis Soal + Rumus / Arab / Jawa)</h3>
+        <div class="grid-3">
+          <div>
+            <label>Jenis Soal</label>
+            <select id="manualType" onchange="renderManualFields()">
+              <option value="mc">Pilihan Ganda</option>
+              <option value="complex">Pilihan Ganda Kompleks</option>
+              <option value="match">Menjodohkan</option>
+              <option value="tf">Benar atau Salah</option>
+              <option value="essay">Esai</option>
+            </select>
+          </div>
+          <div>
+            <label>Bobot Nilai</label>
+            <input type="number" id="manualPoints" value="10" min="1" />
+          </div>
+          <div>
+            <label>Format Teks Khusus</label>
+            <select id="manualScriptClass">
+              <option value="">Normal / Matematika ($x^2$)</option>
+              <option value="arabic">Bahasa Arab (RTL)</option>
+              <option value="javanese">Aksara Jawa</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>Pertanyaan (Gunakan <code>$...$</code> atau <code>$$...$$</code> untuk rumus matematika)</label>
+          <textarea id="manualPrompt" placeholder="Contoh: Hitung hasil dari $\int_0^2 3x^2 \, dx$ atau tulis teks Arab/Jawa..."></textarea>
+        </div>
+
+        <div id="manualDynamicFields" style="margin-top:12px;"></div>
+
+        <div style="margin-top:12px;">
+          <label>Pembahasan (Opsional)</label>
+          <input type="text" id="manualExplanation" placeholder="Penjelasan singkat jawaban benar" />
+        </div>
+
+        <div style="margin-top:14px;">
+          <button type="button" class="btn btn-success" onclick="saveManualQuestion()">💾 Simpan Soal ke Google Sheets</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- OVERLAY ANTI-CURANG / SUSPEND / FORCE STOP -->
+<div id="lockOverlay" class="overlay-lock hidden">
+  <h2 id="lockTitle">⚠️ PERINGATAN SISTEM ANTI-CURANG!</h2>
+  <p id="lockMessage" style="max-width:520px;font-size:1.05rem;color:#e2e8f0;">
+    Terdeteksi perpindahan layar atau aplikasi lain. Pelanggaran ini telah dikirimkan secara langsung ke Proktor!
+  </p>
+  <div id="lockActions" style="margin-top:18px;display:flex;gap:10px;">
+    <button type="button" class="btn btn-danger" onclick="acknowledgeWarning()">Saya Mengerti & Kembali ke Ujian</button>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_GAS_URL = "";
+
+  let GAS_URL = "";
+  try {
+    GAS_URL = localStorage.getItem("cbt_gas_url") || DEFAULT_GAS_URL;
+  } catch (_) {
+    GAS_URL = DEFAULT_GAS_URL;
+  }
+
+  let currentStudent = null;
+  let examQuestions = [];
+  let studentAnswers = {};
+  let examTimer = null;
+  let statusPoller = null;
+  let proctorPoller = null;
+  let proctorPin = "";
+  let adminPin = "";
+  let examActive = false;
+  let isDemoMode = false;
+  let alarmInterval = null;
+
+  function initApp() {
+    try {
+      const lock = document.getElementById("lockOverlay");
+      if (lock) lock.classList.add("hidden");
+      const input = document.getElementById("gasUrlInput");
+      if (input) input.value = GAS_URL;
+      updateConnBadge();
+      renderManualFields();
+    } catch (err) {
+      console.error("Init error:", err);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+
+  function saveGasUrl() {
+    GAS_URL = document.getElementById("gasUrlInput").value.trim();
+    try { localStorage.setItem("cbt_gas_url", GAS_URL); } catch (_) {}
+    updateConnBadge();
+    showToast("URL Google Apps Script disimpan.");
+  }
+
+  function updateConnBadge() {
+    const el = document.getElementById("connStatus");
+    if (!el) return;
+    if (GAS_URL) {
+      el.textContent = "✅ URL Terpasang";
+      el.style.color = "#16a34a";
+    } else {
+      el.textContent = "⚠️ URL Belum Diisi (Mode Demo Tersedia)";
+      el.style.color = "#d97706";
+    }
+  }
+
+  function switchRole(role) {
+    ["student", "proctor", "admin"].forEach(r => {
+      const sec = document.getElementById("view-" + r);
+      const tab = document.getElementById("tab-" + r);
+      if (sec) sec.classList.toggle("hidden", r !== role);
+      if (tab) tab.classList.toggle("active", r === role);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  function renderMathSafe(el) {
+    try {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ]
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function apiGet(params) {
+    const url = new URL(GAS_URL);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    const res = await fetch(url.toString());
+    return res.json();
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+
+  async function startExam() {
+    const id = document.getElementById("stuId").value.trim();
+    const name = document.getElementById("stuName").value.trim();
+    const cls = document.getElementById("stuClass").value.trim() || "-";
+    if (!id || !name) return alert("Isi ID Peserta dan Nama Lengkap terlebih dahulu.");
+    if (!GAS_URL) return alert("Tempelkan URL Google Apps Script di atas, atau gunakan tombol Mode Demo Lokal.");
+
+    currentStudent = { student_id: id, student_name: name, class_name: cls };
+    isDemoMode = false;
+
+    try {
+      const data = await apiGet({
+        action: "get_exam_data",
+        student_id: id,
+        student_name: name,
+        class_name: cls
+      });
+      if (!data.ok) return alert("Gagal memuat ujian: " + data.error);
+
+      if (data.session && data.session.status === "FORCE_STOPPED") {
+        return showLockScreen("⛔ UJIAN DIHENTIKAN PAKSA", "Proktor telah menghentikan sesi ujian Anda.", false);
+      }
+      if ((data.session && data.session.status === "SUSPENDED") || data.config.exam_status === "SUSPENDED") {
+        showLockScreen("⏸️ UJIAN DI-SUSPEND", "Ujian sedang dihentikan sementara oleh Proktor. Harap tunggu hingga diaktifkan kembali.", false);
+      }
+
+      examQuestions = data.questions || [];
+      document.getElementById("examTitleDisplay").textContent = data.config.title || "CBT Online";
+      document.getElementById("studentInfoDisplay").textContent = `${name} (${id}) • Kelas ${cls}`;
+
+      document.getElementById("student-login-card").classList.add("hidden");
+      document.getElementById("student-exam-card").classList.remove("hidden");
+
+      examActive = true;
+      renderQuestions();
+      startTimer((data.config.duration_minutes || 60) * 60);
+      startStudentPoller();
+      enableAntiCheat();
+    } catch (err) {
+      alert("Kesalahan koneksi ke Google Apps Script: " + err.message);
+    }
+  }
+
+  function loadDemoMode() {
+    isDemoMode = true;
+    currentStudent = {
+      student_id: document.getElementById("stuId").value.trim() || "DEMO-01",
+      student_name: document.getElementById("stuName").value.trim() || "Peserta Demo",
+      class_name: document.getElementById("stuClass").value.trim() || "IX-A"
+    };
+    examQuestions = [
+      {
+        id: "D1",
+        type: "mc",
+        prompt: "Hasil dari integral tentu $\\int_0^2 3x^2 \\, dx$ adalah ...",
+        options: { A: "4", B: "6", C: "8", D: "12" },
+        answer: "C",
+        points: 20,
+        explanation: "$[x^3]_0^2 = 2^3 - 0 = 8$."
+      },
+      {
+        id: "D2",
+        type: "complex",
+        prompt: "Pilih DUA pernyataan yang benar mengenai gelombang elektromagnetik:",
+        options: {
+          A: "Dapat merambat di ruang hampa",
+          B: "Membutuhkan medium udara untuk merambat",
+          C: "Termasuk gelombang transversal",
+          D: "Kecepatannya lebih lambat dari bunyi"
+        },
+        answer: ["A", "C"],
+        points: 20,
+        explanation: "Gelombang elektromagnetik bersifat transversal dan dapat merambat tanpa medium."
+      },
+      {
+        id: "D3",
+        type: "match",
+        prompt: "Jodohkan ungkapan Bahasa Arab berikut dengan artinya:",
+        options: {
+          left: ["السَّلَامُ عَلَيْكُمْ", "شُكْرًا جَزِيلًا", "صَبَاحُ الْخَيْرِ"],
+          right: ["Terima kasih banyak", "Selamat pagi", "Semoga keselamatan tercurah atasmu"]
+        },
+        answer: {
+          "السَّلَامُ عَلَيْكُمْ": "Semoga keselamatan tercurah atasmu",
+          "شُكْرًا جَزِيلًا": "Terima kasih banyak",
+          "صَبَاحُ الْخَيْرِ": "Selamat pagi"
+        },
+        points: 20,
+        explanation: "Salam, ucapan terima kasih, dan sapaan pagi dalam Bahasa Arab."
+      },
+      {
+        id: "D4",
+        type: "tf",
+        prompt: "Aksara Jawa dasar (Dentawyanjana) berjumlah 20 huruf yang dimulai dari Ha Na Ca Ra Ka.",
+        options: {},
+        answer: "TRUE",
+        points: 20,
+        explanation: "Benar, aksara Jawa nglegena terdiri dari 20 aksara."
+      },
+      {
+        id: "D5",
+        type: "essay",
+        prompt: "Jelaskan secara singkat fungsi klorofil pada proses fotosintesis tumbuhan!",
+        options: {},
+        answer: { keywords: ["cahaya", "matahari", "energi"] },
+        points: 20,
+        explanation: "Klorofil menyerap energi cahaya matahari untuk mengubah air dan karbon dioksida menjadi glukosa."
+      }
+    ];
+
+    document.getElementById("examTitleDisplay").textContent = "Simulasi CBT Online (5 Jenis Soal)";
+    document.getElementById("studentInfoDisplay").textContent = `${currentStudent.student_name} (${currentStudent.student_id})`;
+    document.getElementById("student-login-card").classList.add("hidden");
+    document.getElementById("student-exam-card").classList.remove("hidden");
+
+    examActive = true;
+    renderQuestions();
+    startTimer(45 * 60);
+    enableAntiCheat();
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById("questionsContainer");
+    container.innerHTML = "";
+
+    examQuestions.forEach((q, idx) => {
+      const box = document.createElement("div");
+      box.className = "question-box";
+
+      let html = `<div style="font-weight:700;margin-bottom:6px;">Soal ${idx + 1} <span style="font-weight:400;color:var(--muted);font-size:0.8rem;">(${q.points} poin)</span></div>`;
+      html += `<div style="margin-bottom:12px;">${q.prompt}</div>`;
+
+      if (q.type === "mc") {
+        Object.entries(q.options || {}).forEach(([key, val]) => {
+          html += `
+            <label class="option-item">
+              <input type="radio" name="q_${q.id}" value="${key}" onchange="recordAnswer('${q.id}', '${key}')" />
+              <span><strong>${key}.</strong> ${val}</span>
+            </label>`;
+        });
+      } else if (q.type === "complex") {
+        Object.entries(q.options || {}).forEach(([key, val]) => {
+          html += `
+            <label class="option-item">
+              <input type="checkbox" value="${key}" onchange="recordComplexAnswer('${q.id}', '${key}', this.checked)" />
+              <span><strong>${key}.</strong> ${val}</span>
+            </label>`;
+        });
+      } else if (q.type === "match") {
+        const leftItems = (q.options && q.options.left) || [];
+        const rightItems = (q.options && q.options.right) || [];
+        leftItems.forEach((lItem) => {
+          const opts = rightItems.map(r => `<option value="${r}">${r}</option>`).join("");
+          html += `
+            <div class="match-row">
+              <div style="padding:8px;background:#f8fafc;border-radius:6px;border:1px solid var(--border);">${lItem}</div>
+              <select onchange="recordMatchAnswer('${q.id}', '${lItem.replace(/'/g, "\\'")}', this.value)">
+                <option value="">-- Pilih pasangan --</option>
+                ${opts}
+              </select>
+            </div>`;
+        });
+      } else if (q.type === "tf") {
+        html += `
+          <label class="option-item">
+            <input type="radio" name="q_${q.id}" value="TRUE" onchange="recordAnswer('${q.id}', 'TRUE')" />
+            <span>✅ Benar</span>
+          </label>
+          <label class="option-item">
+            <input type="radio" name="q_${q.id}" value="FALSE" onchange="recordAnswer('${q.id}', 'FALSE')" />
+            <span>❌ Salah</span>
+          </label>`;
+      } else if (q.type === "essay") {
+        html += `<textarea placeholder="Ketik jawaban esai Anda di sini..." oninput="recordEssayDebounced('${q.id}', this.value)"></textarea>`;
+      }
+
+      box.innerHTML = html;
+      container.appendChild(box);
+    });
+
+    renderMathSafe(container);
+  }
+
+  let essayTimers = {};
+  function recordEssayDebounced(qId, val) {
+    studentAnswers[qId] = val;
+    clearTimeout(essayTimers[qId]);
+    essayTimers[qId] = setTimeout(() => syncAnswerRealtime(qId, val), 800);
+  }
+
+  function recordAnswer(qId, val) {
+    studentAnswers[qId] = val;
+    syncAnswerRealtime(qId, val);
+  }
+
+  function recordComplexAnswer(qId, key, checked) {
+    const arr = Array.isArray(studentAnswers[qId]) ? [...studentAnswers[qId]] : [];
+    if (checked && !arr.includes(key)) arr.push(key);
+    if (!checked) {
+      const i = arr.indexOf(key);
+      if (i > -1) arr.splice(i, 1);
+    }
+    arr.sort();
+    studentAnswers[qId] = arr;
+    syncAnswerRealtime(qId, arr);
+  }
+
+  function recordMatchAnswer(qId, leftKey, rightVal) {
+    const map = typeof studentAnswers[qId] === "object" && studentAnswers[qId] !== null ? { ...studentAnswers[qId] } : {};
+    map[leftKey] = rightVal;
+    studentAnswers[qId] = map;
+    syncAnswerRealtime(qId, map);
+  }
+
+  async function syncAnswerRealtime(questionId, answer) {
+    const ind = document.getElementById("syncIndicator");
+    if (isDemoMode || !GAS_URL) {
+      ind.textContent = "💾 Tersimpan Lokal";
+      return;
+    }
+    ind.textContent = "⏳ Mengirim...";
+    try {
+      const res = await apiPost({
+        action: "save_answer",
+        student_id: currentStudent.student_id,
+        student_name: currentStudent.student_name,
+        class_name: currentStudent.class_name,
+        question_id: questionId,
+        answer
+      });
+      if (!res.ok) {
+        ind.textContent = "⛔ Terkunci";
+        showLockScreen("⏸️ UJIAN DIHENTIKAN / SUSPEND", res.error || "Sesi ujian dikunci oleh Proktor.", false);
+      } else {
+        ind.textContent = "⚡ Tersinkron";
+      }
+    } catch (_) {
+      ind.textContent = "⚠️ Offline";
+    }
+  }
+
+  function startTimer(seconds) {
+    clearInterval(examTimer);
+    let rem = seconds;
+    examTimer = setInterval(() => {
+      if (!examActive) return;
+      rem--;
+      const m = String(Math.floor(Math.max(0, rem) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, rem) % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      if (rem <= 0) {
+        clearInterval(examTimer);
+        submitExam(true);
+      }
+    }, 1000);
+  }
+
+  function startStudentPoller() {
+    if (isDemoMode || !GAS_URL) return;
+    clearInterval(statusPoller);
+    statusPoller = setInterval(async () => {
+      if (!examActive || !currentStudent) return;
+      try {
+        const data = await apiGet({
+          action: "get_exam_data",
+          student_id: currentStudent.student_id
+        });
+        if (!data.ok) return;
+        const st = data.session ? data.session.status : "ACTIVE";
+        if (st === "FORCE_STOPPED") {
+          examActive = false;
+          showLockScreen("⛔ UJIAN DIHENTIKAN PAKSA", "Proktor telah menghentikan sesi ujian Anda secara paksa.", false);
+        } else if (st === "SUSPENDED" || data.config.exam_status === "SUSPENDED") {
+          showLockScreen("⏸️ UJIAN DI-SUSPEND SEMENTARA", "Proktor sedang menjeda ujian. Layar akan terbuka otomatis saat ujian diaktifkan kembali.", false);
+        } else {
+          const lock = document.getElementById("lockOverlay");
+          if (!lock.classList.contains("hidden") && document.getElementById("lockTitle").textContent.includes("SUSPEND")) {
+            lock.classList.add("hidden");
+          }
+        }
+      } catch (_) {}
+    }, 6000);
+  }
+
+  let antiCheatBound = false;
+  function enableAntiCheat() {
+    if (antiCheatBound) return;
+    antiCheatBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (examActive && document.hidden) {
+        triggerViolation("Siswa berpindah tab / meminimalkan browser");
+      }
+    });
+    window.addEventListener("blur", () => {
+      if (examActive) {
+        triggerViolation("Jendela ujian kehilangan fokus (membuka aplikasi lain)");
+      }
+    });
+    document.addEventListener("contextmenu", e => { if (examActive) e.preventDefault(); });
+    document.addEventListener("copy", e => { if (examActive) e.preventDefault(); });
+  }
+
+  function playAlarmSound() {
+    stopAlarmSound();
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const beep = () => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      };
+      beep();
+      alarmInterval = setInterval(beep, 700);
+    } catch (_) {}
+  }
+
+  function stopAlarmSound() {
+    if (alarmInterval) {
+      clearInterval(alarmInterval);
+      alarmInterval = null;
+    }
+  }
+
+  async function triggerViolation(reason) {
+    playAlarmSound();
+    showLockScreen(
+      "⚠️ PELANGGARAN TERDETEKSI!",
+      `Alasan: ${reason}. Halaman ujian dikunci dan laporan telah dikirim secara langsung ke Proktor!`,
+      true
+    );
+    if (!isDemoMode && GAS_URL && currentStudent) {
+      try {
+        await apiPost({
+          action: "log_violation",
+          student_id: currentStudent.student_id,
+          student_name: currentStudent.student_name,
+          reason,
+          detail: navigator.userAgent
+        });
+      } catch (_) {}
+    }
+  }
+
+  function showLockScreen(title, message, canResume) {
+    document.getElementById("lockTitle").textContent = title;
+    document.getElementById("lockMessage").textContent = message;
+    document.getElementById("lockActions").classList.toggle("hidden", !canResume);
+    document.getElementById("lockOverlay").classList.remove("hidden");
+  }
+
+  function acknowledgeWarning() {
+    stopAlarmSound();
+    document.getElementById("lockOverlay").classList.add("hidden");
+  }
+
+  async function submitExam(auto = false) {
+    if (!auto && !confirm("Yakin ingin mengumpulkan ujian sekarang?")) return;
+    examActive = false;
+    clearInterval(examTimer);
+    clearInterval(statusPoller);
+    stopAlarmSound();
+
+    if (isDemoMode || !GAS_URL) {
+      let total = 0, max = 0;
+      const details = examQuestions.map(q => {
+        max += q.points;
+        const ans = studentAnswers[q.id];
+        let earned = 0;
+        if (q.type === "mc" || q.type === "tf") {
+          if (ans === q.answer) earned = q.points;
+        } else if (q.type === "complex" || q.type === "match") {
+          if (JSON.stringify(ans) === JSON.stringify(q.answer)) earned = q.points;
+        } else if (q.type === "essay") {
+          const kws = (q.answer && q.answer.keywords) || [];
+          const txt = String(ans || "").toLowerCase();
+          const hit = kws.filter(k => txt.includes(k)).length;
+          if (kws.length) earned = Math.round((hit / kws.length) * q.points);
+        }
+        total += earned;
+        return { prompt: q.prompt, earned, maxPts: q.points, explanation: q.explanation };
+      });
+      renderResult({ totalScore: total, maxScore: max, details });
+      return;
+    }
+
+    try {
+      const res = await apiPost({
+        action: "submit_exam",
+        student_id: currentStudent.student_id,
+        answers: studentAnswers
+      });
+      if (!res.ok) return alert("Gagal mengumpulkan ujian: " + res.error);
+      renderResult(res.result);
+    } catch (err) {
+      alert("Gagal mengirim jawaban akhir: " + err.message);
+    }
+  }
+
+  function renderResult(result) {
+    document.getElementById("student-exam-card").classList.add("hidden");
+    document.getElementById("student-result-card").classList.remove("hidden");
+    document.getElementById("finalScoreDisplay").textContent = `${result.totalScore} / ${result.maxScore}`;
+
+    const det = document.getElementById("resultDetailsContainer");
+    det.innerHTML = (result.details || []).map((d, i) => `
+      <div style="padding:10px;border-bottom:1px solid var(--border);">
+        <div><strong>Soal ${i + 1}:</strong> ${d.prompt}</div>
+        <div style="font-size:0.85rem;color:${d.earned === d.maxPts ? '#16a34a' : '#d97706'};font-weight:600;">
+          Skor: ${d.earned} / ${d.maxPts}
+        </div>
+        ${d.explanation ? `<small style="color:var(--muted);">Pembahasan: ${d.explanation}</small>` : ""}
+      </div>
+    `).join("");
+
+    renderMathSafe(det);
+  }
+
+  async function loginProctor() {
+    if (!GAS_URL) return alert("Masukkan URL Google Apps Script terlebih dahulu.");
+    proctorPin = document.getElementById("proctorPinInput").value.trim();
+    if (!proctorPin) return alert("Masukkan PIN Proktor.");
+    const ok = await pollProctorData();
+    if (ok) {
+      document.getElementById("proctor-login-card").classList.add("hidden");
+      document.getElementById("proctor-dashboard").classList.remove("hidden");
+      clearInterval(proctorPoller);
+      proctorPoller = setInterval(pollProctorData, 5000);
+    }
+  }
+
+  async function pollProctorData() {
+    try {
+      const data = await apiGet({ action: "proctor_poll", pin: proctorPin });
+      if (!data.ok) {
+        alert(data.error || "PIN Proktor salah");
+        return false;
+      }
+
+      const vList = document.getElementById("violationsList");
+      if (!data.violations || data.violations.length === 0) {
+        vList.innerHTML = `<p style="color:var(--muted);">Belum ada laporan pelanggaran.</p>`;
+      } else {
+        vList.innerHTML = data.violations.map(v => `
+          <div style="padding:8px;border-left:3px solid var(--danger);background:#fef2f2;margin-bottom:6px;border-radius:4px;">
+            <strong>${v.student_name} (${v.student_id})</strong> — ${v.reason}
+            <div style="font-size:0.75rem;color:var(--muted);">${v.timestamp}</div>
+          </div>
+        `).join("");
+      }
+
+      const tbody = document.getElementById("sessionsTableBody");
+      tbody.innerHTML = (data.sessions || []).map(s => {
+        const badgeClass =
+          s.status === "ACTIVE" ? "badge-active" :
+          s.status === "SUSPENDED" ? "badge-suspended" :
+          s.status === "FORCE_STOPPED" ? "badge-stopped" : "badge-submitted";
+        return `
+          <tr>
+            <td>${s.student_id}</td>
+            <td><strong>${s.student_name}</strong></td>
+            <td>${s.class_name}</td>
+            <td><span class="badge ${badgeClass}">${s.status}</span></td>
+            <td style="color:${Number(s.violations) > 0 ? '#dc2626' : 'inherit'};font-weight:700;">${s.violations || 0}</td>
+            <td>${s.score !== "" && s.score !== undefined ? s.score : "-"}</td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-warning btn-sm" onclick="proctorStudentControl('${s.student_id}', 'SUSPENDED')">⏸️ Suspend</button>
+              <button type="button" class="btn btn-success btn-sm" onclick="proctorStudentControl('${s.student_id}', 'ACTIVE')">▶️ Aktifkan</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="proctorStudentControl('${s.student_id}', 'FORCE_STOPPED')">⛔ Hentikan Paksa</button>
+            </td>
+          </tr>`;
+      }).join("");
+      return true;
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  }
+
+  async function proctorGlobalControl(target) {
+    const res = await apiPost({ action: "proctor_control", pin: proctorPin, target });
+    if (res.ok) {
+      showToast("Status ujian global diperbarui: " + target);
+      pollProctorData();
+    }
+  }
+
+  async function proctorStudentControl(studentId, newStatus) {
+    const res = await apiPost({ action: "proctor_control", pin: proctorPin, student_id: studentId, new_status: newStatus });
+    if (res.ok) {
+      showToast(`Status ${studentId} diubah menjadi ${newStatus}`);
+      pollProctorData();
+    }
+  }
+
+  function loginAdmin() {
+    if (!GAS_URL) return alert("Masukkan URL Google Apps Script terlebih dahulu.");
+    adminPin = document.getElementById("adminPinInput").value.trim();
+    if (!adminPin) return alert("Masukkan PIN Admin.");
+    document.getElementById("admin-login-card").classList.add("hidden");
+    document.getElementById("admin-dashboard").classList.remove("hidden");
+    showToast("Masuk mode Admin (PIN akan diverifikasi saat menyimpan/generate).");
+  }
+
+  function renderManualFields() {
+    const type = document.getElementById("manualType").value;
+    const box = document.getElementById("manualDynamicFields");
+    if (!box) return;
+
+    if (type === "mc" || type === "complex") {
+      box.innerHTML = `
+        <div class="grid-2">
+          <div><label>Opsi A</label><input type="text" id="optA" /></div>
+          <div><label>Opsi B</label><input type="text" id="optB" /></div>
+          <div><label>Opsi C</label><input type="text" id="optC" /></div>
+          <div><label>Opsi D</label><input type="text" id="optD" /></div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>${type === "mc" ? "Kunci Jawaban (A / B / C / D)" : "Kunci Jawaban Kompleks (pisahkan koma, misal: A,C)"}</label>
+          <input type="text" id="manualKey" placeholder="${type === "mc" ? "A" : "A,C"}" />
+        </div>`;
+    } else if (type === "match") {
+      box.innerHTML = `
+        <label>Pasangan Menjodohkan (Format tiap baris: <code>Pernyataan Kiri = Pasangan Kanan</code>)</label>
+        <textarea id="matchPairsInput" placeholder="Ibu kota Jawa Tengah = Semarang&#10;Gunung tertinggi di Jawa = Semeru"></textarea>`;
+    } else if (type === "tf") {
+      box.innerHTML = `
+        <label>Kunci Jawaban Benar / Salah</label>
+        <select id="manualKey">
+          <option value="TRUE">Benar (TRUE)</option>
+          <option value="FALSE">Salah (FALSE)</option>
+        </select>`;
+    } else if (type === "essay") {
+      box.innerHTML = `
+        <label>Kata Kunci Penilaian Otomatis Esai (pisahkan dengan koma)</label>
+        <input type="text" id="manualKey" placeholder="Contoh: fotosintesis, klorofil, cahaya matahari" />`;
+    }
+  }
+
+  async function saveManualQuestion() {
+    const type = document.getElementById("manualType").value;
+    const scriptClass = document.getElementById("manualScriptClass").value;
+    let prompt = document.getElementById("manualPrompt").value.trim();
+    if (!prompt) return alert("Isi teks pertanyaan terlebih dahulu.");
+    if (scriptClass) prompt = `<div class="${scriptClass}">${prompt}</div>`;
+
+    let options = {};
+    let answer = {};
+
+    if (type === "mc" || type === "complex") {
+      options = {
+        A: document.getElementById("optA").value.trim(),
+        B: document.getElementById("optB").value.trim(),
+        C: document.getElementById("optC").value.trim(),
+        D: document.getElementById("optD").value.trim()
+      };
+      const rawKey = document.getElementById("manualKey").value.trim().toUpperCase();
+      answer = type === "mc" ? rawKey : rawKey.split(",").map(s => s.trim()).filter(Boolean).sort();
+    } else if (type === "match") {
+      const lines = document.getElementById("matchPairsInput").value.split("\n").map(l => l.trim()).filter(Boolean);
+      const left = [], right = [];
+      lines.forEach(line => {
+        const [l, r] = line.split("=").map(x => x.trim());
+        if (l && r) {
+          left.push(l);
+          right.push(r);
+          answer[l] = r;
+        }
+      });
+      options = { left, right };
+    } else if (type === "tf") {
+      answer = document.getElementById("manualKey").value;
+    } else if (type === "essay") {
+      const kws = document.getElementById("manualKey").value.split(",").map(s => s.trim()).filter(Boolean);
+      answer = { keywords: kws };
+    }
+
+    const res = await apiPost({
+      action: "admin_add_question",
+      pin: adminPin,
+      question: {
+        type,
+        prompt,
+        options,
+        answer,
+        points: Number(document.getElementById("manualPoints").value || 10),
+        explanation: document.getElementById("manualExplanation").value.trim()
+      }
+    });
+
+    if (res.ok) {
+      showToast("✅ Soal berhasil disimpan ke Google Sheets!");
+      document.getElementById("manualPrompt").value = "";
+    } else {
+      alert("Gagal menyimpan soal: " + res.error);
+    }
+  }
+
+  let generatedAiList = [];
+  async function generateQuestionsAI() {
+    const topik = document.getElementById("aiTopic").value.trim();
+    if (!topik) return alert("Masukkan topik materi terlebih dahulu.");
+    const preview = document.getElementById("aiPreviewArea");
+    preview.innerHTML = `<p>⏳ Sedang membuat soal dengan Gemini AI...</p>`;
+
+    try {
+      const res = await apiPost({
+        action: "admin_generate_ai",
+        pin: adminPin,
+        params: {
+          topik,
+          jenis: document.getElementById("aiType").value,
+          jumlah: Number(document.getElementById("aiCount").value || 3),
+          bahasa: document.getElementById("aiLang").value
+        }
+      });
+      if (!res.ok) {
+        preview.innerHTML = `<p style="color:var(--danger);">❌ ${res.error}</p>`;
+        return;
+      }
+      generatedAiList = res.questions || [];
+      preview.innerHTML = generatedAiList.map((q, idx) => `
+        <div style="border:1px solid var(--border);padding:12px;border-radius:8px;margin-bottom:10px;background:#faf5ff;">
+          <strong>#${idx + 1} [${q.type}]</strong>: ${q.prompt}
+          <pre style="font-size:0.78rem;background:#fff;padding:8px;border-radius:6px;overflow-x:auto;">Options: ${JSON.stringify(q.options)}
+Answer: ${JSON.stringify(q.answer)}</pre>
+          <button type="button" class="btn btn-success btn-sm" onclick="saveGeneratedItem(${idx})">➕ Masukkan ke Bank Soal</button>
+        </div>
+      `).join("");
+    } catch (err) {
+      preview.innerHTML = `<p style="color:var(--danger);">Kesalahan: ${err.message}</p>`;
+    }
+  }
+
+  async function saveGeneratedItem(idx) {
+    const q = generatedAiList[idx];
+    if (!q) return;
+    const res = await apiPost({
+      action: "admin_add_question",
+      pin: adminPin,
+      question: q
+    });
+    if (res.ok) {
+      showToast(`✅ Soal AI #${idx + 1} berhasil masuk ke Google Sheets!`);
+    } else {
+      alert("Gagal menyimpan soal AI: " + res.error);
+    }
+  }
+</script>
+</body>
+</html>
